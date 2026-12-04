@@ -1,11 +1,74 @@
-<div align="center">
+# Shivakumar — AI & ML Developer Portfolio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Personal portfolio website for **Shivakumar**, a second-year B.Tech Computer Science and Engineering (AI & ML) student at **REVA University, Bangalore**, built with Next.js (App Router), TypeScript, Tailwind CSS v4, Lucide React, and Motion.
 
-  <h1>Built with AI Studio</h2>
+## Features
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Obsidian & Acid-Lime Design System with Dual Theme Toggle**: Dark mode by default (`#050505` / `#0F1012` / `#C8FF00`) with a persisted light/dark mode switch (`localStorage`).
+- **Signature Motion System**: Page-load docking ring sequence, continuous scroll-linked vertical light conduit, mechanical damped-spring focus entrances, and a perspective-tilting live workflow simulator.
+- **Interactive Portfolio Sections**:
+  - **Hero & Live Workflow Window**: Interactive perspective-tilting simulator showcasing Refund Automation, LearnSense AI, and RoadSafe Inference pipelines.
+  - **About & Education**: Scroll-expanding architectural plate highlighting academic focus at REVA University, Bangalore.
+  - **Technical Skills & Tuesday Dashboard**: Categorized skills (Programming, Web Development, AI & ML, Database, Tools) paired with interactive weekly throughput charts and filterable execution logs.
+  - **Projects Showcase**: Category filtering (`All`, `AI & ML`, `Full-Stack`, `Productivity`) and accessible project detail dialogs for LearnSense, RoadSafe AI Dashboard, TaskFlow Pro, and Hotel Reservation System.
+  - **Resume & Workflow Estimator**: Structured resume preview, downloadable PDF, in-browser PDF replacement preview, and an interactive acid-lime automation hours estimator that prefills the contact form.
+  - **Validated Contact Form**: Full client-side validation with accessible inline feedback and direct links to Email, GitHub, and LinkedIn.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Project Structure
 
-</div>
+```text
+app/
+  globals.css          # Tailwind v4 setup with @custom-variant dark & typography tokens
+  layout.tsx           # Root layout, Google Fonts, SEO metadata, JSON-LD, theme init
+  page.tsx             # Home page entry
+components/
+  AboutExpandingPlate.tsx
+  ContactAndFooter.tsx
+  HeroWorkflowWindow.tsx
+  IntroSequence.tsx
+  LightStream.tsx
+  MechanicalFocus.tsx
+  Navbar.tsx
+  PortfolioShell.tsx
+  ProjectsSection.tsx
+  ResumeAndEstimator.tsx
+  SkillsAndDashboard.tsx
+  ThemeProvider.tsx
+data/
+  portfolio.ts         # Structured profile, education, skills, projects, workflows
+lib/
+  portfolio-logic.ts   # Pure filtering, estimator math, workflow step & validation logic
+  portfolio-logic.test.ts
+public/
+  Shivakumar_Resume.pdf
+```
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+## Running Tests & Production Build
+
+```bash
+# Run pure logic unit tests
+npx tsx --test lib/portfolio-logic.test.ts
+
+# Lint & type-check / build
+npm run lint
+npm run build
+```
+
+## Replacing the Resume PDF
+
+Replace `public/Shivakumar_Resume.pdf` with your updated resume PDF (keeping the same filename), or update `PROFILE.resumePath` in `data/portfolio.ts`.
+
+## Deploying to Vercel
+
+1. Push this repository to GitHub (`https://github.com/shivutengali61-crypto`).
+2. Import the repository in [Vercel](https://vercel.com) — Next.js App Router is detected automatically with zero extra configuration.
+3. Optional: set `APP_URL` in Vercel environment variables to your production domain for canonical OpenGraph URLs.
