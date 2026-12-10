@@ -112,3 +112,184 @@ export function getNextWorkflowStep(currentStep: number, totalSteps: number): nu
   }
   return (currentStep + 1) % totalSteps;
 }
+
+export interface CursorBubbleParticle {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  baseRadius: number;
+  radius: number;
+  alpha: number;
+  ageMs: number;
+  maxAgeMs: number;
+}
+
+export function shouldEnableBubbleCursor(options: {
+  prefersReducedMotion: boolean;
+  isCoarsePointer: boolean;
+}): boolean {
+  return !options.prefersReducedMotion && !options.isCoarsePointer;
+}
+
+export function createCursorBubble(
+  id: number,
+  x: number,
+  y: number,
+  seed = 0.5
+): CursorBubbleParticle {
+  const clampedSeed = Math.max(0, Math.min(1, seed));
+  const angle = clampedSeed * Math.PI * 2;
+  const speed = 0.015 + (clampedSeed * 0.025);
+  const baseRadius = 3.5 + clampedSeed * 4.5;
+
+  return {
+    id,
+    x,
+    y,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed - 0.018,
+    baseRadius,
+    radius: baseRadius,
+    alpha: 0.55,
+    ageMs: 0,
+    maxAgeMs: 620 + clampedSeed * 260,
+  };
+}
+
+export function stepCursorBubbles(
+  particles: CursorBubbleParticle[],
+  deltaMs: number
+): CursorBubbleParticle[] {
+  const safeDelta = Math.max(0, deltaMs);
+  const moveDt = Math.min(100, safeDelta);
+  const next: CursorBubbleParticle[] = [];
+
+  for (const p of particles) {
+    const ageMs = p.ageMs + safeDelta;
+    if (ageMs >= p.maxAgeMs) {
+      continue;
+    }
+    const lifeProgress = ageMs / p.maxAgeMs;
+    // Gently expand up to 1.85x base radius while fading smoothly to 0
+    const radius = p.baseRadius * (1 + lifeProgress * 0.85);
+    const alpha = Math.max(0, (1 - lifeProgress) * 0.52);
+
+    next.push({
+      ...p,
+      x: p.x + p.vx * moveDt,
+      y: p.y + p.vy * moveDt,
+      ageMs,
+      radius,
+      alpha,
+    });
+  }
+
+  return next;
+}
+
+export type CodeTokenKind =
+  | 'comment'
+  | 'string'
+  | 'keyword'
+  | 'number'
+  | 'plain';
+
+export interface CodeToken {
+  kind: CodeTokenKind;
+  value: string;
+}
+
+const LANGUAGE_KEYWORDS: Record<'Python' | 'TypeScript' | 'SQL', Set<string>> = {
+  Python: new Set([
+    'def',
+    'return',
+    'from',
+    'import',
+    'as',
+    'if',
+    'else',
+    'for',
+    'in',
+    'not',
+    'and',
+    'or',
+    'float',
+    'int',
+    'dict',
+    'list',
+    'set',
+    'True',
+    'False',
+    'None',
+  ]),
+  TypeScript: new Set([
+    'export',
+    'async',
+    'function',
+    'const',
+    'let',
+    'return',
+    'if',
+    'else',
+    'await',
+    'true',
+    'false',
+  ]),
+  SQL: new Set([
+    'SELECT',
+    'FROM',
+    'AS',
+    'WHERE',
+    'AND',
+    'NOT',
+    'EXISTS',
+    'IN',
+    'TRUE',
+    'FALSE',
+  ]),
+};
+
+export function tokenizeCodeLine(
+  line: string,
+  language: 'Python' | 'TypeScript' | 'SQL'
+): CodeToken[] {
+  const commentPrefix =
+    language === 'Python' ? '#' : language === 'SQL' ? '--' : '//';
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith(commentPrefix)) {
+    return [{ kind: 'comment', value: line }];
+  }
+
+  const keywords = LANGUAGE_KEYWORDS[language];
+  const tokens: CodeToken[] = [];
+  const regex =
+    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+
+  let lastIndex = 0;
+  let match: RegExpExecArray | null = null;
+
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ kind: 'plain', value: line.slice(lastIndex, match.index) });
+    }
+    const text = match[0];
+    if (text.startsWith('"') || text.startsWith("'")) {
+      tokens.push({ kind: 'string', value: text });
+    } else if (/^\d/.test(text)) {
+      tokens.push({ kind: 'number', value: text });
+    } else if (keywords.has(text)) {
+      tokens.push({ kind: 'keyword', value: text });
+    } else {
+      tokens.push({ kind: 'plain', value: text });
+    }
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    tokens.push({ kind: 'plain', value: line.slice(lastIndex) });
+  }
+
+  return tokens.length > 0 ? tokens : [{ kind: 'plain', value: '' }];
+}

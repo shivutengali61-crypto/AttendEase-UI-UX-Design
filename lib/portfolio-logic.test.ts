@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { PROJECTS } from '../data/portfolio';
 import {
   calculateAutomationImpact,
+  createCursorBubble,
   filterProjects,
   getNextWorkflowStep,
+  shouldEnableBubbleCursor,
+  stepCursorBubbles,
+  tokenizeCodeLine,
   validateContactForm,
 } from './portfolio-logic';
 
@@ -92,4 +96,50 @@ test('getNextWorkflowStep advances and loops cleanly', () => {
   assert.equal(getNextWorkflowStep(0, 4), 1);
   assert.equal(getNextWorkflowStep(3, 4), 0);
   assert.equal(getNextWorkflowStep(0, 0), 0);
+});
+
+test('shouldEnableBubbleCursor disables on reduced motion or touch/coarse pointer', () => {
+  assert.equal(
+    shouldEnableBubbleCursor({ prefersReducedMotion: false, isCoarsePointer: false }),
+    true
+  );
+  assert.equal(
+    shouldEnableBubbleCursor({ prefersReducedMotion: true, isCoarsePointer: false }),
+    false
+  );
+  assert.equal(
+    shouldEnableBubbleCursor({ prefersReducedMotion: false, isCoarsePointer: true }),
+    false
+  );
+});
+
+test('createCursorBubble and stepCursorBubbles gently expand and expire bubbles', () => {
+  const b1 = createCursorBubble(1, 200, 150, 0.4);
+  assert.equal(b1.x, 200);
+  assert.equal(b1.y, 150);
+
+  const afterStep = stepCursorBubbles([b1], 100);
+  assert.equal(afterStep.length, 1);
+  assert.ok(afterStep[0].radius > b1.radius);
+  assert.ok(afterStep[0].alpha < b1.alpha);
+
+  const expired = stepCursorBubbles([b1], 1000);
+  assert.equal(expired.length, 0);
+});
+
+test('tokenizeCodeLine identifies comments, keywords, strings, and numbers across languages', () => {
+  const pyComment = tokenizeCodeLine('# Evaluate concepts', 'Python');
+  assert.deepEqual(pyComment, [{ kind: 'comment', value: '# Evaluate concepts' }]);
+
+  const pyTokens = tokenizeCodeLine('def score(limit: int = 4):', 'Python');
+  assert.ok(pyTokens.some((t) => t.kind === 'keyword' && t.value === 'def'));
+  assert.ok(pyTokens.some((t) => t.kind === 'number' && t.value === '4'));
+
+  const sqlTokens = tokenizeCodeLine("SELECT room_id FROM rooms WHERE status = 'confirmed'", 'SQL');
+  assert.ok(sqlTokens.some((t) => t.kind === 'keyword' && t.value === 'SELECT'));
+  assert.ok(sqlTokens.some((t) => t.kind === 'string' && t.value === "'confirmed'"));
+
+  const tsTokens = tokenizeCodeLine('export const approved = true;', 'TypeScript');
+  assert.ok(tsTokens.some((t) => t.kind === 'keyword' && t.value === 'export'));
+  assert.ok(tsTokens.some((t) => t.kind === 'keyword' && t.value === 'true'));
 });

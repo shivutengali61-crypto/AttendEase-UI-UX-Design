@@ -18,11 +18,39 @@ export interface ProjectItem {
   statusNote: string;
 }
 
+export type TechIconId =
+  | 'python'
+  | 'java'
+  | 'c'
+  | 'javascript'
+  | 'html5'
+  | 'css3'
+  | 'react'
+  | 'tailwind'
+  | 'ml'
+  | 'genai'
+  | 'llm'
+  | 'mysql'
+  | 'supabase'
+  | 'firebase'
+  | 'git'
+  | 'github'
+  | 'vscode'
+  | 'aistudio';
+
+export interface SkillItem {
+  id: TechIconId;
+  name: string;
+  useCase: string;
+  relatedLogIds: string[];
+}
+
 export interface SkillGroup {
   id: string;
   category: string;
   focus: string;
   skills: string[];
+  items: SkillItem[];
 }
 
 export interface WorkflowNode {
@@ -50,6 +78,8 @@ export interface DashboardDayMetric {
   highlight?: boolean;
 }
 
+export type SnippetLanguage = 'Python' | 'TypeScript' | 'SQL';
+
 export interface PipelineLogEntry {
   id: string;
   timestamp: string;
@@ -57,17 +87,25 @@ export interface PipelineLogEntry {
   category: 'AI Models' | 'Web Apps' | 'Automation';
   outcome: string;
   durationMs: number;
+  language: SnippetLanguage;
+  filePath: string;
+  dataFlow: string[];
+  stackUsed: string[];
+  codeSnippet: string;
 }
 
 export const PROFILE = {
   name: 'Shivakumar',
   initials: 'SK',
   role: 'AI & ML Student | Aspiring Software Developer',
+  educationShort: 'B.Tech CSE (AI & ML), REVA University, Bangalore.',
   location: 'Bangalore, India',
   email: 'shivutengali61@gmail.com',
   githubUrl: 'https://github.com/shivutengali61-crypto',
   linkedinUrl: 'https://www.linkedin.com/in/shivakuamr-tengali-175089388',
   resumePath: '/Shivakumar_Resume.pdf',
+  profileImagePath:
+    '/assets/aistudio/WhatsApp_Image_2026-12-06_at_1.29.56_AM_4e362f70.jpeg',
   shortBio:
     'Second-year B.Tech Computer Science student specializing in Artificial Intelligence and Machine Learning at REVA University. Focused on building practical software systems, intelligent dashboards, and clean web architectures that solve real problems.',
   aboutParagraphs: [
@@ -95,30 +133,148 @@ export const SKILL_GROUPS: SkillGroup[] = [
     category: 'Programming',
     focus: 'Core algorithmic problem solving and system logic',
     skills: ['Python', 'Java', 'C', 'JavaScript'],
+    items: [
+      {
+        id: 'python',
+        name: 'Python',
+        useCase: 'ML & Data Pipelines',
+        relatedLogIds: ['log-1', 'log-2'],
+      },
+      {
+        id: 'java',
+        name: 'Java',
+        useCase: 'OOP & Core Systems',
+        relatedLogIds: ['log-4'],
+      },
+      {
+        id: 'c',
+        name: 'C',
+        useCase: 'Algorithms & Memory',
+        relatedLogIds: ['log-2'],
+      },
+      {
+        id: 'javascript',
+        name: 'JavaScript',
+        useCase: 'Interactive Web Logic',
+        relatedLogIds: ['log-3', 'log-5'],
+      },
+    ],
   },
   {
     id: 'web',
     category: 'Web Development',
     focus: 'Responsive component architecture and modern UI engineering',
-    skills: ['HTML', 'CSS', 'React.js', 'Tailwind CSS'],
+    skills: ['HTML5', 'CSS3', 'React.js', 'Tailwind CSS'],
+    items: [
+      {
+        id: 'html5',
+        name: 'HTML5',
+        useCase: 'Semantic Markup',
+        relatedLogIds: ['log-1', 'log-3'],
+      },
+      {
+        id: 'css3',
+        name: 'CSS3',
+        useCase: 'Responsive Grid & Motion',
+        relatedLogIds: ['log-3', 'log-4'],
+      },
+      {
+        id: 'react',
+        name: 'React.js',
+        useCase: 'Component UI',
+        relatedLogIds: ['log-1', 'log-3', 'log-4'],
+      },
+      {
+        id: 'tailwind',
+        name: 'Tailwind CSS',
+        useCase: 'Design Token Styling',
+        relatedLogIds: ['log-1', 'log-3'],
+      },
+    ],
   },
   {
     id: 'aiml',
     category: 'AI & ML',
     focus: 'Predictive modeling, prompt workflows, and intelligent tooling',
-    skills: ['Machine Learning', 'Generative AI', 'LLM fundamentals'],
+    skills: ['Machine Learning', 'Generative AI', 'LLM Fundamentals'],
+    items: [
+      {
+        id: 'ml',
+        name: 'Machine Learning',
+        useCase: 'Clustering & Risk Models',
+        relatedLogIds: ['log-2'],
+      },
+      {
+        id: 'genai',
+        name: 'Generative AI',
+        useCase: 'Adaptive Synthesis',
+        relatedLogIds: ['log-1'],
+      },
+      {
+        id: 'llm',
+        name: 'LLM Fundamentals',
+        useCase: 'Prompt & Eval Flows',
+        relatedLogIds: ['log-1', 'log-5'],
+      },
+    ],
   },
   {
     id: 'database',
     category: 'Database',
     focus: 'Relational schemas, cloud persistence, and realtime data',
     skills: ['MySQL', 'Supabase', 'Firebase'],
+    items: [
+      {
+        id: 'mysql',
+        name: 'MySQL',
+        useCase: 'Relational Queries',
+        relatedLogIds: ['log-4', 'log-2'],
+      },
+      {
+        id: 'supabase',
+        name: 'Supabase',
+        useCase: 'Auth & Realtime DB',
+        relatedLogIds: ['log-1'],
+      },
+      {
+        id: 'firebase',
+        name: 'Firebase',
+        useCase: 'Cloud Sync & State',
+        relatedLogIds: ['log-3'],
+      },
+    ],
   },
   {
     id: 'tools',
     category: 'Tools',
     focus: 'Version control, rapid prototyping, and developer workflows',
     skills: ['Git', 'GitHub', 'VS Code', 'Google AI Studio'],
+    items: [
+      {
+        id: 'git',
+        name: 'Git',
+        useCase: 'Branch & Version Control',
+        relatedLogIds: ['log-3', 'log-5'],
+      },
+      {
+        id: 'github',
+        name: 'GitHub',
+        useCase: 'Repos & Collaboration',
+        relatedLogIds: ['log-1', 'log-3'],
+      },
+      {
+        id: 'vscode',
+        name: 'VS Code',
+        useCase: 'Primary Dev Environment',
+        relatedLogIds: ['log-2', 'log-4'],
+      },
+      {
+        id: 'aistudio',
+        name: 'Google AI Studio',
+        useCase: 'Prompt Prototyping',
+        relatedLogIds: ['log-1'],
+      },
+    ],
   },
 ];
 
@@ -369,6 +525,20 @@ export const PIPELINE_LOGS: PipelineLogEntry[] = [
     category: 'AI Models',
     outcome: 'Adaptive quiz generated',
     durationMs: 184,
+    language: 'Python',
+    filePath: 'services/learnsense/evaluator.py',
+    dataFlow: ['Supabase Quiz Telemetry', 'Python Scorer', 'LLM Prompt Chain', 'React Study UI'],
+    stackUsed: ['Python', 'Generative AI', 'Supabase', 'React.js'],
+    codeSnippet: `# Diagnose mastery gaps and synthesize scaffolded exercises
+def build_adaptive_plan(attempts: list[dict], threshold: float = 0.72) -> dict:
+    weak_topics = [a["topic"] for a in attempts if a["accuracy"] < threshold]
+    focus = weak_topics[0] if weak_topics else "spaced_review"
+    prompt_ctx = {
+        "target_concept": focus,
+        "difficulty": "scaffolded" if weak_topics else "challenge",
+        "question_count": 4,
+    }
+    return {"status": "ready", "focus": focus, "payload": prompt_ctx}`,
   },
   {
     id: 'log-2',
@@ -377,6 +547,19 @@ export const PIPELINE_LOGS: PipelineLogEntry[] = [
     category: 'AI Models',
     outcome: '6 corridor zones updated',
     durationMs: 246,
+    language: 'Python',
+    filePath: 'ml/roadsafe/cluster_hotspots.py',
+    dataFlow: ['MySQL Incidents', 'DBSCAN Clustering', 'Severity Scorer', 'Dashboard Map'],
+    stackUsed: ['Python', 'Machine Learning', 'MySQL', 'React.js'],
+    codeSnippet: `# Group GPS accident records into high-risk urban corridors
+from sklearn.cluster import DBSCAN
+import numpy as np
+
+def detect_hotspots(coords_rad: np.ndarray, eps_km: float = 0.25) -> list[int]:
+    eps_rad = eps_km / 6371.0088
+    model = DBSCAN(eps=eps_rad, min_samples=5, metric="haversine")
+    labels = model.fit_predict(coords_rad)
+    return [int(zone) for zone in set(labels) if zone != -1]`,
   },
   {
     id: 'log-3',
@@ -385,6 +568,20 @@ export const PIPELINE_LOGS: PipelineLogEntry[] = [
     category: 'Automation',
     outcome: '14 recurring tasks routed',
     durationMs: 62,
+    language: 'TypeScript',
+    filePath: 'lib/taskflow/sprintScheduler.ts',
+    dataFlow: ['Sprint Rule Trigger', 'Priority Queue', 'Firebase Batch Write', 'Client Sync'],
+    stackUsed: ['JavaScript', 'React.js', 'Firebase', 'Tailwind CSS'],
+    codeSnippet: `// Prioritize active sprint items and schedule recurring checkpoints
+export function rankSprintTasks(tasks: TaskItem[], nowIso: string): TaskItem[] {
+  return [...tasks]
+    .filter((task) => task.status !== "done")
+    .sort((a, b) => {
+      const dueA = a.dueDate <= nowIso ? 1 : 0;
+      const dueB = b.dueDate <= nowIso ? 1 : 0;
+      return dueB - dueA || b.priorityWeight - a.priorityWeight;
+    });
+}`,
   },
   {
     id: 'log-4',
@@ -393,6 +590,21 @@ export const PIPELINE_LOGS: PipelineLogEntry[] = [
     category: 'Web Apps',
     outcome: 'Booking window validated',
     durationMs: 41,
+    language: 'SQL',
+    filePath: 'db/hotel/availability_guard.sql',
+    dataFlow: ['Guest Booking Form', 'Express REST API', 'MySQL Overlap Check', 'Room Lock'],
+    stackUsed: ['MySQL', 'React.js', 'JavaScript'],
+    codeSnippet: `-- Prevent overlapping reservations for the same room window
+SELECT r.room_id, r.tier_name, r.nightly_rate
+FROM rooms AS r
+WHERE r.is_active = TRUE
+  AND NOT EXISTS (
+    SELECT 1 FROM reservations AS b
+    WHERE b.room_id = r.room_id
+      AND b.status IN ('confirmed', 'checked_in')
+      AND b.check_in < :requested_check_out
+      AND b.check_out > :requested_check_in
+  );`,
   },
   {
     id: 'log-5',
@@ -401,5 +613,18 @@ export const PIPELINE_LOGS: PipelineLogEntry[] = [
     category: 'Automation',
     outcome: 'Receipt dispatched',
     durationMs: 118,
+    language: 'TypeScript',
+    filePath: 'api/webhooks/refundPipeline.ts',
+    dataFlow: ['Webhook Ingest', 'Policy Guard', 'Billing Reversal', 'Receipt Dispatch'],
+    stackUsed: ['JavaScript', 'LLM Fundamentals', 'Git'],
+    codeSnippet: `// Evaluate refund window before issuing automated ledger reversal
+export async function handleRefundWebhook(event: RefundEvent) {
+  const withinWindow = event.daysSincePurchase <= 14;
+  if (!withinWindow || event.amountUsd > 250) {
+    return { approved: false, route: "manual_review" };
+  }
+  const receipt = await reverseLedgerEntry(event.orderId, event.amountUsd);
+  return { approved: true, refundId: receipt.id, status: "dispatched" };
+}`,
   },
 ];

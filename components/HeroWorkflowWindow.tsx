@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -23,6 +24,7 @@ export function HeroWorkflowWindow() {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [cycleCount, setCycleCount] = useState(1);
+  const [profileImgError, setProfileImgError] = useState(false);
 
   const windowRef = useRef<HTMLDivElement>(null);
 
@@ -82,81 +84,185 @@ export function HeroWorkflowWindow() {
       id="home"
       className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:pb-28"
     >
-      {/* Centered Hero Proposition */}
-      <MechanicalFocus immediate className="mx-auto max-w-3xl text-center">
-        <p className="font-mono text-xs tracking-wide text-[#525866] dark:text-[#8E9299]">
-          <span>{PROFILE.education.institution}</span>
-          <span className="mx-2" aria-hidden="true">
-            ·
-          </span>
-          <span>B.Tech CSE (AI &amp; ML)</span>
-          <span className="mx-2" aria-hidden="true">
-            ·
-          </span>
-          <span>{PROFILE.education.currentYear}</span>
-        </p>
+      {/* 2-Column Hero Split: Left Introduction & Actions, Right Profile Photograph with Animated Glowing Frame */}
+      <MechanicalFocus immediate>
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Introduction, Education, Actions & Social Links */}
+          <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
+            <p className="font-mono text-xs tracking-wide text-[#525866] dark:text-[#8E9299]">
+              <span>{PROFILE.educationShort}</span>
+              <span className="mx-2" aria-hidden="true">
+                ·
+              </span>
+              <span>{PROFILE.education.currentYear}</span>
+            </p>
 
-        <h1 className="mt-5 text-balance text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#0A0B0D] dark:text-white">
-          Hi, I&apos;m{' '}
-          <em className="font-serif font-normal italic text-[#4D6800] dark:text-[#C8FF00]">
-            Shivakumar
-          </em>
-          .
-        </h1>
+            <h1 className="mt-4 text-balance text-[clamp(2.5rem,5.2vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#0A0B0D] dark:text-white">
+              Hi, I&apos;m{' '}
+              <em className="font-serif font-normal italic text-[#4D6800] dark:text-[#C8FF00]">
+                {PROFILE.name}
+              </em>
+              .
+            </h1>
 
-        <p className="mt-4 text-lg font-medium tracking-tight text-[#25282E] dark:text-white/90 sm:text-xl">
-          {PROFILE.role}
-        </p>
+            <p className="mt-3.5 text-lg font-medium tracking-tight text-[#25282E] dark:text-white/90 sm:text-xl">
+              {PROFILE.role}
+            </p>
 
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#525866] dark:text-[#8E9299]">
-          {PROFILE.shortBio}
-        </p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#525866] dark:text-[#8E9299]">
+              {PROFILE.shortBio}
+            </p>
 
-        {/* Primary & Secondary Actions */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#projects"
-            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[#C8FF00] px-6 py-2.5 text-sm font-semibold text-[#050505] transition-transform duration-150 hover:scale-[1.02] hover:bg-[#d4ff33] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00]"
-          >
-            <span>View My Projects</span>
-            <ArrowDownRight className="h-4 w-4" />
-          </a>
+            {/* Primary & Secondary Actions */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <a
+                href="#projects"
+                className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[#C8FF00] px-6 py-2.5 text-sm font-semibold text-[#050505] transition-transform duration-150 hover:scale-[1.02] hover:bg-[#d4ff33] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00]"
+              >
+                <span>View My Projects</span>
+                <ArrowDownRight className="h-4 w-4" />
+              </a>
 
-          <a
-            href={PROFILE.resumePath}
-            download="Shivakumar_Resume.pdf"
-            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-black/15 bg-white px-6 py-2.5 text-sm font-medium text-[#0A0B0D] transition-colors hover:border-black/30 hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#0F1012] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00]"
-          >
-            <Download className="h-4 w-4" />
-            <span>Download Resume</span>
-          </a>
-        </div>
+              <a
+                href={PROFILE.resumePath}
+                download="Shivakumar_Resume.pdf"
+                className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-black/15 bg-white px-6 py-2.5 text-sm font-medium text-[#0A0B0D] transition-colors hover:border-black/30 hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#0F1012] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00]"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download Resume</span>
+              </a>
+            </div>
 
-        {/* Clean External Social Links */}
-        <div className="mt-6 flex items-center justify-center gap-6 text-sm text-[#525866] dark:text-[#8E9299]">
-          <a
-            href={PROFILE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0A0B0D] dark:hover:text-[#C8FF00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8FF00]"
-          >
-            <Github className="h-4 w-4" />
-            <span>GitHub</span>
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-          </a>
-          <span aria-hidden="true" className="text-black/20 dark:text-white/20">
-            /
-          </span>
-          <a
-            href={PROFILE.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0A0B0D] dark:hover:text-[#C8FF00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8FF00]"
-          >
-            <Linkedin className="h-4 w-4" />
-            <span>LinkedIn</span>
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-          </a>
+            {/* Clean External Social Links */}
+            <div className="mt-6 flex items-center justify-center gap-6 text-sm text-[#525866] dark:text-[#8E9299] lg:justify-start">
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0A0B0D] dark:hover:text-[#C8FF00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8FF00]"
+              >
+                <Github className="h-4 w-4" />
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+              </a>
+              <span aria-hidden="true" className="text-black/20 dark:text-white/20">
+                /
+              </span>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#0A0B0D] dark:hover:text-[#C8FF00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8FF00]"
+              >
+                <Linkedin className="h-4 w-4" />
+                <span>LinkedIn</span>
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+              </a>
+            </div>
+          </div>
+
+          {/* Right Column: Official Personal Profile Photograph with Animated Glowing Border & Gentle Float */}
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      y: [0, -8, 0],
+                    }
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      duration: 5.5,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }
+              }
+              className="relative will-change-transform"
+            >
+              {/* Soft outer ambient acid-lime halo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-[#C8FF00]/25 via-[#C8FF00]/10 to-transparent blur-2xl dark:from-[#C8FF00]/30 dark:via-[#C8FF00]/12"
+              />
+
+              {/* Subtle animated glowing border frame */}
+              <div className="relative overflow-hidden rounded-[1.75rem] p-[2px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_70px_-22px_rgba(0,0,0,0.85)]">
+                {/* Rotating conic-gradient glowing border */}
+                <motion.div
+                  aria-hidden="true"
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          rotate: 360,
+                        }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          duration: 10,
+                          repeat: Infinity,
+                          ease: 'linear',
+                        }
+                  }
+                  className="pointer-events-none absolute -inset-[45%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_250deg,#C8FF00_320deg,#7BA300_360deg)] opacity-90"
+                />
+
+                {/* Static subtle fallback border ring */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[1.75rem] border border-[#5B7A00]/35 dark:border-[#C8FF00]/35"
+                />
+
+                {/* Inner profile photo container with responsive desktop, tablet & mobile sizing */}
+                <div className="relative h-64 w-56 overflow-hidden rounded-[calc(1.75rem-2px)] bg-[#0F1012] sm:h-76 sm:w-64 lg:h-88 lg:w-72">
+                  {!profileImgError ? (
+                    <Image
+                      src={PROFILE.profileImagePath}
+                      alt={`${PROFILE.name} — ${PROFILE.role}`}
+                      fill
+                      sizes="(max-width: 640px) 224px, (max-width: 1024px) 256px, 288px"
+                      priority
+                      unoptimized
+                      data-testid="hero-profile-image"
+                      referrerPolicy="no-referrer"
+                      onError={() => setProfileImgError(true)}
+                      className="object-cover object-top transition-transform duration-500 ease-out hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div
+                      data-testid="hero-profile-fallback"
+                      className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#14171A] to-[#0A0B0D] p-6 text-center"
+                    >
+                      <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#C8FF00] bg-[#C8FF00]/10 font-mono text-2xl font-semibold text-[#C8FF00]">
+                        {PROFILE.initials}
+                      </div>
+                      <span className="mt-4 text-base font-semibold text-white">
+                        {PROFILE.name}
+                      </span>
+                      <span className="mt-1 font-mono text-xs text-[#8E9299]">
+                        REVA University · AI &amp; ML
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Subtle bottom vignette and academic caption */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-3.5 pt-10">
+                    <div className="font-mono text-[11px] font-medium text-[#C8FF00]">
+                      {PROFILE.name}
+                    </div>
+                    <div className="truncate text-xs text-white/85">
+                      REVA University · B.Tech AI &amp; ML
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </MechanicalFocus>
 

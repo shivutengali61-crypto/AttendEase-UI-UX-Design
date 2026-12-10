@@ -64,7 +64,7 @@ export function MechanicalFocus({
     <motion.div
       initial={initial}
       whileInView={settled}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={transition}
       className={className}
     >

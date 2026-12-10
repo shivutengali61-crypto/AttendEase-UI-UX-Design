@@ -1,13 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Activity, Clock, Cpu, Database, Terminal, Wrench } from 'lucide-react';
+import {
+  Activity,
+  ChevronDown,
+  Clock,
+  Cpu,
+  Database,
+  Terminal,
+  Wrench,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   PIPELINE_LOGS,
   SKILL_GROUPS,
+  type SkillItem,
   TUESDAY_DASHBOARD_METRICS,
 } from '@/data/portfolio';
 import { MechanicalFocus } from '@/components/MechanicalFocus';
+import { TechBrandIcon } from '@/components/TechBrandIcon';
+import { CodeSnippetViewer } from '@/components/CodeSnippetViewer';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   programming: Terminal,
@@ -20,9 +32,73 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
 type LogFilter = 'All' | 'AI Models' | 'Automation' | 'Web Apps';
 const LOG_FILTERS: LogFilter[] = ['All', 'AI Models', 'Automation', 'Web Apps'];
 
+interface TechStackCardProps {
+  item: SkillItem;
+  isSelected: boolean;
+  onSelect: (item: SkillItem) => void;
+}
+
+function TechStackCard({ item, isSelected, onSelect }: TechStackCardProps) {
+  const [spot, setSpot] = useState<{ x: number; y: number; visible: boolean }>({
+    x: 50,
+    y: 50,
+    visible: false,
+  });
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setSpot({
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+      visible: true,
+    });
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(item)}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setSpot((prev) => ({ ...prev, visible: false }))}
+      aria-pressed={isSelected}
+      title={`${item.name} — ${item.useCase}`}
+      className={`group relative flex min-h-[60px] w-full items-center gap-3 overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00] ${
+        isSelected
+          ? 'border-[#5B7A00] bg-[#C8FF00]/12 dark:border-[#C8FF00]/75 dark:bg-[#C8FF00]/[0.09]'
+          : 'border-black/[0.08] bg-[#F7F8F6]/70 hover:border-[#5B7A00]/65 dark:border-white/[0.08] dark:bg-[#050505]/70 dark:hover:border-[#C8FF00]/55'
+      }`}
+    >
+      {/* Subtle radial spotlight glow on hover */}
+      <span
+        aria-hidden="true"
+        style={{
+          opacity: spot.visible ? 1 : 0,
+          background: `radial-gradient(120px circle at ${spot.x}px ${spot.y}px, rgba(200, 255, 0, 0.16), transparent 72%)`,
+        }}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+      />
+
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/[0.07] bg-white transition-colors group-hover:border-[#5B7A00]/40 dark:border-white/[0.08] dark:bg-[#0F1012] dark:group-hover:border-[#C8FF00]/40">
+        <TechBrandIcon id={item.id} className="h-5 w-5" />
+      </span>
+
+      <span className="relative min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold text-[#0A0B0D] dark:text-white">
+          {item.name}
+        </span>
+        <span className="block truncate font-mono text-[11px] text-[#525866] dark:text-[#8E9299]">
+          {item.useCase}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function SkillsAndDashboard() {
   const [logFilter, setLogFilter] = useState<LogFilter>('All');
   const [selectedDay, setSelectedDay] = useState<string>('Tue');
+  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(PIPELINE_LOGS[0].id);
 
   const filteredLogs =
     logFilter === 'All'
@@ -35,32 +111,65 @@ export function SkillsAndDashboard() {
 
   const maxRuns = Math.max(...TUESDAY_DASHBOARD_METRICS.map((m) => m.runs));
 
+  const handleSelectSkill = (item: SkillItem) => {
+    const nextSkillId = selectedSkillId === item.id ? null : item.id;
+    setSelectedSkillId(nextSkillId);
+
+    if (nextSkillId && item.relatedLogIds.length > 0) {
+      setLogFilter('All');
+      setExpandedLogId(item.relatedLogIds[0]);
+    }
+  };
+
+  const handleFilterChange = (nextFilter: LogFilter) => {
+    setLogFilter(nextFilter);
+    const matching =
+      nextFilter === 'All'
+        ? PIPELINE_LOGS
+        : PIPELINE_LOGS.filter((entry) => entry.category === nextFilter);
+    if (matching.length > 0 && !matching.some((entry) => entry.id === expandedLogId)) {
+      setExpandedLogId(matching[0].id);
+    }
+  };
+
+  const selectedSkillObj = selectedSkillId
+    ? SKILL_GROUPS.flatMap((g) => g.items).find((i) => i.id === selectedSkillId) ?? null
+    : null;
+
   return (
     <section
       id="skills"
       className="relative z-10 mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24"
     >
       {/* Section Header */}
-      <MechanicalFocus className="max-w-2xl">
-        <p className="font-mono text-xs text-[#4D6800] dark:text-[#C8FF00]">
-          02. Technical Skills &amp; Engineering Throughput
+      <MechanicalFocus className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs text-[#4D6800] dark:text-[#C8FF00]">
+            02. Technical Skills &amp; Engineering Throughput
+          </p>
+          <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0D] dark:text-white sm:text-4xl">
+            Core stack across AI, web systems, and live workflow telemetry.
+          </h2>
+        </div>
+
+        <p className="font-mono text-xs text-[#525866] dark:text-[#8E9299]">
+          {selectedSkillObj
+            ? `Inspecting stack usage: ${selectedSkillObj.name} (${selectedSkillObj.useCase})`
+            : 'Select any technology card to inspect its live pipeline code below'}
         </p>
-        <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0D] dark:text-white sm:text-4xl">
-          Core stack across AI, web systems, and live workflow telemetry.
-        </h2>
       </MechanicalFocus>
 
-      {/* Categorized Technical Skills Grid */}
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Authentic Categorized Tech Stack Cards with Custom SVG Brand Icons */}
+      <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {SKILL_GROUPS.map((group, idx) => {
           const IconComponent = CATEGORY_ICONS[group.id] ?? Terminal;
+          // Balanced bento span layout across 5 categories (6 + 6 on row 1, 4 + 4 + 4 on row 2)
+          const spanClass =
+            idx < 2 ? 'lg:col-span-6' : 'lg:col-span-4';
+
           return (
-            <MechanicalFocus
-              key={group.id}
-              delay={idx * 0.04}
-              className={idx === 0 ? 'lg:col-span-2' : ''}
-            >
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-black/10 bg-white p-6 transition-colors hover:border-black/25 dark:border-white/[0.08] dark:bg-[#0F1012] dark:hover:border-[#C8FF00]/40">
+            <MechanicalFocus key={group.id} delay={idx * 0.04} className={spanClass}>
+              <div className="flex h-full flex-col rounded-2xl border border-black/10 bg-white p-5 transition-colors dark:border-white/[0.08] dark:bg-[#0F1012] sm:p-6">
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-base font-semibold tracking-tight text-[#0A0B0D] dark:text-white">
@@ -68,28 +177,24 @@ export function SkillsAndDashboard() {
                     </h3>
                     <IconComponent className="h-4 w-4 text-[#4D6800] dark:text-[#C8FF00]" />
                   </div>
-                  <p className="mt-1.5 text-sm text-[#525866] dark:text-[#8E9299]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#525866] dark:text-[#8E9299]">
                     {group.focus}
                   </p>
                 </div>
 
-                {/* Unboxed typographic skill list with hairline top rule (zero candy pills) */}
-                <div className="mt-6 border-t border-black/[0.07] pt-4 dark:border-white/[0.08]">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-sm font-medium text-[#0A0B0D] dark:text-white">
-                    {group.skills.map((skill, sIdx) => (
-                      <React.Fragment key={skill}>
-                        <span>{skill}</span>
-                        {sIdx < group.skills.length - 1 && (
-                          <span
-                            aria-hidden="true"
-                            className="text-black/25 dark:text-white/25"
-                          >
-                            ·
-                          </span>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
+                <div
+                  className={`mt-5 grid gap-2.5 ${
+                    idx < 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+                  }`}
+                >
+                  {group.items.map((item) => (
+                    <TechStackCard
+                      key={item.id}
+                      item={item}
+                      isSelected={selectedSkillId === item.id}
+                      onSelect={handleSelectSkill}
+                    />
+                  ))}
                 </div>
               </div>
             </MechanicalFocus>
@@ -97,16 +202,16 @@ export function SkillsAndDashboard() {
         })}
       </div>
 
-      {/* Live Operations Bento ("Tuesday Dashboard") */}
+      {/* Live Operations Bento ("Tuesday Dashboard") with Interactive Code & Architecture Preview */}
       <MechanicalFocus delay={0.08} className="mt-6">
         <div className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/[0.08] dark:bg-[#0F1012] sm:p-8">
           <div className="flex flex-col gap-4 border-b border-black/[0.07] pb-6 dark:border-white/[0.08] md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-xs text-[#4D6800] dark:text-[#C8FF00]">
-                Tuesday Dashboard · Workflow Operations Preview
+                Tuesday Dashboard · Engineering Throughput &amp; Live Code Inspector
               </p>
               <h3 className="mt-2 text-xl font-semibold tracking-tight text-[#0A0B0D] dark:text-white sm:text-2xl">
-                Automated pipeline throughput &amp; execution logs
+                Automated pipeline throughput &amp; architecture logs
               </h3>
             </div>
 
@@ -134,13 +239,13 @@ export function SkillsAndDashboard() {
 
           <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Interactive Weekly Micro-Chart */}
-            <div className="lg:col-span-5 flex flex-col justify-between">
+            <div className="flex flex-col justify-start lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
               <div className="flex items-center justify-between text-xs text-[#525866] dark:text-[#8E9299]">
-                <span>Select a day to inspect volume</span>
-                <span className="font-mono tabular-nums">Weekly total: 1,106 runs</span>
+                <span>Select a day to inspect</span>
+                <span className="font-mono tabular-nums">1,106 runs / wk</span>
               </div>
 
-              <div className="mt-6 grid h-44 grid-cols-7 items-end gap-2.5">
+              <div className="mt-6 grid h-48 grid-cols-7 items-end gap-2">
                 {TUESDAY_DASHBOARD_METRICS.map((metric) => {
                   const heightPct = Math.max(22, Math.round((metric.runs / maxRuns) * 100));
                   const isSelected = metric.day === selectedDay;
@@ -180,10 +285,15 @@ export function SkillsAndDashboard() {
                   );
                 })}
               </div>
+
+              <p className="mt-5 border-t border-black/[0.07] pt-4 text-xs leading-relaxed text-[#525866] dark:border-white/[0.08] dark:text-[#8E9299]">
+                Click any execution log entry on the right to expand its real Python, TypeScript,
+                or SQL architecture snippet and stack data flow.
+              </p>
             </div>
 
-            {/* Active Node Logs Table */}
-            <div className="lg:col-span-7 border-t border-black/[0.07] pt-6 dark:border-white/[0.08] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            {/* Interactive Execution Stream + Expandable Syntax-Highlighted Code Preview */}
+            <div className="border-t border-black/[0.07] pt-6 dark:border-white/[0.08] lg:col-span-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-[#0A0B0D] dark:text-white">
                   Recent Execution Stream
@@ -196,7 +306,7 @@ export function SkillsAndDashboard() {
                       <button
                         key={cat}
                         type="button"
-                        onClick={() => setLogFilter(cat)}
+                        onClick={() => handleFilterChange(cat)}
                         aria-pressed={active}
                         className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
@@ -211,28 +321,75 @@ export function SkillsAndDashboard() {
                 </div>
               </div>
 
-              <div className="mt-4 divide-y divide-black/[0.06] dark:divide-white/[0.06]">
-                {filteredLogs.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-medium text-[#0A0B0D] dark:text-white">
-                        {entry.workflow}
-                      </div>
-                      <div className="text-xs text-[#525866] dark:text-[#8E9299]">
-                        {entry.category} · {entry.outcome}
-                      </div>
+              <div className="mt-4 space-y-2">
+                {filteredLogs.map((entry) => {
+                  const isExpanded = expandedLogId === entry.id;
+                  const matchesSkill =
+                    selectedSkillObj !== null &&
+                    selectedSkillObj.relatedLogIds.includes(entry.id);
+
+                  return (
+                    <div
+                      key={entry.id}
+                      className={`rounded-xl border transition-colors ${
+                        isExpanded
+                          ? 'border-[#5B7A00]/60 bg-black/[0.015] p-3.5 dark:border-[#C8FF00]/45 dark:bg-white/[0.025]'
+                          : matchesSkill
+                            ? 'border-[#5B7A00]/35 bg-[#C8FF00]/[0.05] px-3.5 py-2.5 dark:border-[#C8FF00]/30'
+                            : 'border-black/[0.06] px-3.5 py-2.5 hover:border-black/15 dark:border-white/[0.06] dark:hover:border-white/15'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedLogId((prev) => (prev === entry.id ? null : entry.id))
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex w-full flex-col gap-1.5 text-left sm:flex-row sm:items-center sm:justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8FF00]"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[#0A0B0D] dark:text-white">
+                              {entry.workflow}
+                            </span>
+                            <span className="font-mono text-[11px] text-[#4D6800] dark:text-[#C8FF00]">
+                              {entry.language}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-xs text-[#525866] dark:text-[#8E9299]">
+                            {entry.category} · {entry.outcome}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 font-mono text-xs text-[#525866] dark:text-[#8E9299] tabular-nums shrink-0">
+                          <span>{entry.timestamp}</span>
+                          <span className="text-[#4D6800] dark:text-[#C8FF00]">
+                            {entry.durationMs}ms
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                              isExpanded ? 'rotate-180 text-[#4D6800] dark:text-[#C8FF00]' : ''
+                            }`}
+                          />
+                        </div>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            key={`${entry.id}-code`}
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                          >
+                            <CodeSnippetViewer entry={entry} />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                    <div className="flex items-center gap-3 font-mono text-xs text-[#525866] dark:text-[#8E9299] tabular-nums shrink-0">
-                      <span>{entry.timestamp}</span>
-                      <span className="text-[#4D6800] dark:text-[#C8FF00]">
-                        {entry.durationMs}ms
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

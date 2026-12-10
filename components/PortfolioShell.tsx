@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import { IntroSequence } from '@/components/IntroSequence';
 import { LightStream } from '@/components/LightStream';
+import { BubbleCursor } from '@/components/BubbleCursor';
 import { Navbar } from '@/components/Navbar';
 import { HeroWorkflowWindow } from '@/components/HeroWorkflowWindow';
 import { AboutExpandingPlate } from '@/components/AboutExpandingPlate';
@@ -30,6 +31,7 @@ export function PortfolioShell() {
     <div className="relative min-h-screen overflow-x-clip">
       <IntroSequence />
       <LightStream />
+      <BubbleCursor />
       <Navbar />
       <main>
         <HeroWorkflowWindow />
